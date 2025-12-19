@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>LUPA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<style>
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    font-family: Consolas, monospace;
+    background: #0f0f0f;
+    color: #fff;
+    overflow: hidden;
+}
+
+/* ===== SCREENS ===== */
+.screen {
+    position: fixed;
+    inset: 0;
+    background: #0f0f0f;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transform: translateX(100%);
+    transition: transform .35s ease;
+    padding: 10px;
+}
+.screen.active { transform: translateX(0); }
+.screen.prev { transform: translateX(-100%); }
+
+/* ===== SPLASH ===== */
+.logo { font-size: 8vw; font-weight: bold; margin-bottom: 15px; text-align: center; }
+.blocks span {
+    width: 3.5vw;
+    height: 3.5vw;
+    background: #fff;
+    display: inline-block;
+    margin: 0.5vw;
+    opacity: 0;
+    animation: block 0.05s forwards;
+}
+@keyframes block { to { opacity: 1; } }
+
+/* ===== BUTTONS ===== */
+.btn {
+    width: 80%;
+    padding: 12px;
+    margin: 6px 0;
+    font-size: 4vw;
+    color: #fff;
+    background: linear-gradient(145deg, #1e1e1e, #000);
+    border-radius: 12px;
+    border: none;
+    box-shadow: 0 4px 10px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.1);
+    transition: transform .1s ease, box-shadow .1s ease;
+}
+.btn:active { transform: scale(.97); box-shadow: inset 0 3px 8px rgba(0,0,0,.8); }
+.btn.secondary { background: #1a1a1a; }
+
+/* ===== INPUT ===== */
+input {
+    width: 80%;
+    padding: 12px;
+    font-size: 4vw;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+    margin: 8px 0;
+    background: #1c1c1c;
+    color: #fff;
+}
+
+/* ===== RESULT ===== */
+pre {
+    width: 80%;
+    background: #000;
+    color: #00ff6a;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 3.5vw;
+    max-height: 35vh;
+    overflow-y: auto;
+}
+
+/* ===== HEADER ===== */
+.header { position: absolute; top: 15px; font-size: 4.5vw; font-weight: bold; text-align: center; }
+.menu-title { position: relative; margin-bottom: 20px; font-size: 4.5vw; }
+.menu-buttons { width: 100%; display: flex; flex-direction: column; align-items: center; margin-top: 50px; }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash" class="screen active">
+    <div class="logo">LUPA</div>
+    <div class="blocks"><span></span><span style="animation-delay:.1s"></span><span style="animation-delay:.2s"></span><span style="animation-delay:.3s"></span></div>
+    <p style="opacity:.7; font-size:3.8vw; text-align:center; margin-top:10px">Привет дружок<br>Лучше закрой данный софт</p>
+    <button class="btn" onclick="go('menu')">ОТКРЫТЬ СОФТ</button>
+</div>
+
+<!-- MENU -->
+<div id="menu" class="screen">
+    <div class="header menu-title">ВЫБЕРИТЕ ПУНКТ</div>
+    <div class="menu-buttons">
+        <button class="btn" onclick="go('phone')">🔍 Поиск по номеру</button>
+        <button class="btn" onclick="go('username')">⚡ Поиск по username</button>
+        <button class="btn" onclick="go('ip')">🌍 Поиск по IP</button>
+        <button class="btn" onclick="go('email')">📧 Поиск по email</button>
+        <button class="btn" onclick="go('manuals')">📚 Мануалы</button>
+        <button class="btn secondary" onclick="openSherlock()">🕵️‍♂️ Шерлок бот</button>
+    </div>
+</div>
+
+<!-- PHONE -->
+<div id="phone" class="screen">
+    <div class="header">ПОИСК ПО НОМЕРУ</div>
+    <input id="phoneInput" placeholder="+380XXXXXXXXX">
+    <button class="btn" onclick="searchPhone()">ПРОБИТЬ</button>
+    <pre id="phoneResult"></pre>
+    <button class="btn secondary" onclick="go('menu')">⬅ Назад</button>
+</div>
+
+<!-- USERNAME -->
+<div id="username" class="screen">
+    <div class="header">ПОИСК USERNAME</div>
+    <input id="userInput" placeholder="username">
+    <button class="btn" onclick="searchUsername()">ПОИСК</button>
+    <pre id="userResult"></pre>
+    <button class="btn secondary" onclick="go('menu')">⬅ Назад</button>
+</div>
+
+<!-- IP -->
+<div id="ip" class="screen">
+    <div class="header">ПОИСК IP</div>
+    <input id="ipInput" placeholder="8.8.8.8">
+    <button class="btn" onclick="searchIP()">ПОИСК</button>
+    <pre id="ipResult"></pre>
+    <button class="btn secondary" onclick="go('menu')">⬅ Назад</button>
+</div>
+
+<!-- EMAIL -->
+<div id="email" class="screen">
+    <div class="header">ПОИСК EMAIL</div>
+    <input id="emailInput" placeholder="mail@example.com">
+    <button class="btn" onclick="searchEmail()">ПОИСК</button>
+    <pre id="emailResult"></pre>
+    <button class="btn secondary" onclick="go('menu')">⬅ Назад</button>
+</div>
+
+<!-- MANUALS -->
+<div id="manuals" class="screen">
+    <div class="header">OSINT МАНУАЛЫ</div>
+    <pre>https://osintframework.com
+https://github.com/jivoi/awesome-osint</pre>
+    <button class="btn secondary" onclick="go('menu')">⬅ Назад</button>
+</div>
+
+<script>
+let current = "splash";
+function go(id){
+    document.getElementById(current).classList.remove("active");
+    document.getElementById(current).classList.add("prev");
+    const next = document.getElementById(id);
+    next.classList.remove("prev");
+    next.classList.add("active");
+    current = id;
+}
+
+/* ===== SEARCH FUNCTIONS ===== */
+function searchPhone(){
+    const q = document.getElementById("phoneInput").value.trim();
+    const res = document.getElementById("phoneResult");
+    if(!q){ res.innerText="Введите номер!"; return; }
+    res.innerText = `[+] Phone: ${q}
+[+] Tellows: https://www.tellows.com/num/${q}
+[+] Truecaller: https://www.truecaller.com/search/${q}
+[+] Google: https://google.com/search?q=${q}`;
+}
+
+function searchUsername(){
+    const q = document.getElementById("userInput").value.trim();
+    const res = document.getElementById("userResult");
+    if(!q){ res.innerText="Введите username!"; return; }
+
+    const sites = [
+        `https://t.me/${q}`, `https://instagram.com/${q}`, `https://github.com/${q}`, `https://x.com/${q}`,
+        `https://facebook.com/${q}`, `https://linkedin.com/in/${q}`, `https://reddit.com/user/${q}`, `https://medium.com/@${q}`,
+        `https://pinterest.com/${q}`, `https://flickr.com/people/${q}`, `https://tumblr.com/${q}`, `https://vk.com/${q}`,
+        `https://ok.ru/${q}`, `https://quora.com/profile/${q}`, `https://soundcloud.com/${q}`, `https://spotify.com/user/${q}`,
+        `https://youtube.com/${q}`, `https://dev.to/${q}`, `https://behance.net/${q}`, `https://dribbble.com/${q}`,
+        `https://tiktok.com/@${q}`, `https://snapchat.com/add/${q}`, `https://steamcommunity.com/id/${q}`, `https://epicgames.com/id/${q}`,
+        `https://roblox.com/users/${q}/profile`, `https://forum.xda-developers.com/m/${q}`, `https://goodreads.com/${q}`, `https://letterboxd.com/${q}`
+    ];
+    res.innerText = sites.join("\n");
+}
+
+function searchIP(){
+    const q = document.getElementById("ipInput").value.trim();
+    const res = document.getElementById("ipResult");
+    if(!q){ res.innerText="Введите IP!"; return; }
+    res.innerText = `https://ip-api.com/#${q}`;
+}
+
+function searchEmail(){
+    const q = document.getElementById("emailInput").value.trim();
+    const res = document.getElementById("emailResult");
+    if(!q){ res.innerText="Введите email!"; return; }
+    res.innerText = `https://google.com/search?q=${q}
+https://haveibeenpwned.com`;
+}
+
+/* ===== SHERLOCK BOT ===== */
+function openSherlock(){
+    window.open("https://t.me/probiv_sherlokbot", "_blank");
+}
+</script>
+
+</body>
+</html>
